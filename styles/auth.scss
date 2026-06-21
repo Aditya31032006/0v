@@ -1,0 +1,552 @@
+@use 'sass:color';
+
+// ── Google Font Imports ──────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+// ── Theme Variables ──────────────────────────────────────
+$dark-bg:            #0d0d0d;
+$card-bg:            #141313;
+$border-color:       #2e3035;
+$border-color-focus: #ffffff;
+$text-primary:       #ffffff;
+$text-muted:         #8e9192;
+$text-placeholder:   rgba(196, 199, 200, 0.3);
+
+$font-serif:         'Playfair Display', Georgia, serif;
+$font-sans:          'Plus Jakarta Sans', 'Inter', sans-serif;
+
+// ── Reset / Base ─────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+// ── Background Grid (Architectural) ─────────────────────
+.structural-grid {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, #2E3035 1px, transparent 1px),
+    linear-gradient(to bottom, #2E3035 1px, transparent 1px);
+  background-size: 8.333333% 80px;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-line-vertical {
+  width: 1px;
+  background-color: #2E3035;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  opacity: 0.3;
+  z-index: 0;
+
+  &.left-edge {
+    left: 64px;
+  }
+  
+  &.right-edge {
+    right: 64px;
+  }
+
+  &.center-third {
+    left: 33.333333%;
+    display: none;
+    @media (min-width: 1024px) {
+      display: block;
+    }
+  }
+}
+
+// ── Page Wrapper ───────────────────────────────────────
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: $dark-bg;
+  color: $text-primary;
+  font-family: $font-sans;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  padding: 24px 16px;
+  z-index: 1;
+  overflow-y: auto; // Mobile can scroll normally with visible scrollbar if needed
+
+  @media (min-width: 768px) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden; // Strict no-scroll on desktop
+    justify-content: center; // Center vertically for clean balanced spacing
+    padding: 32px 16px;
+
+    // Hide scrollbar globally for desktop
+    &, * {
+      scrollbar-width: none; /* Firefox */
+      &::-webkit-scrollbar {
+        display: none; /* Safari/Chrome */
+      }
+    }
+  }
+}
+
+// ── Logo Header ────────────────────────────────────────
+.auth-brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+  z-index: 2;
+  position: relative;
+
+  @media (min-width: 768px) {
+    margin-bottom: 24px; // Add compact spacing between logo and box
+  }
+
+  .brand-title {
+    font-family: $font-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+    color: $text-primary;
+    line-height: 1;
+
+    @media (min-width: 768px) {
+      font-size: 3.5rem;
+    }
+  }
+
+  .brand-subtitle {
+    font-family: $font-sans;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: $text-muted;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .brand-underline {
+    height: 1px;
+    width: 36px;
+    background-color: $text-primary;
+    margin-top: 10px;
+  }
+}
+
+// ── Auth Card ─────────────────────────────────────────
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: $card-bg;
+  border: 1px solid $border-color;
+  padding: 24px 20px;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 16px;
+  
+  @media (min-width: 768px) {
+    padding: 28px 36px; // More compact card padding to prevent overflow
+    margin-bottom: 0; // Card fits perfectly inside desktop height with no footer/social proof
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100%;
+    background-color: rgba($text-primary, 0.1);
+  }
+
+  .card-header {
+    margin-bottom: 16px;
+    
+    @media (min-width: 768px) {
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: $font-serif;
+      font-size: 1.62rem;
+      font-weight: 500;
+      color: $text-primary;
+      margin-bottom: 6px;
+      line-height: 1.2;
+
+      @media (min-width: 768px) {
+        font-size: 1.8rem;
+      }
+    }
+
+    .card-underline {
+      height: 1px;
+      width: 40px;
+      background-color: $text-primary;
+      margin-bottom: 10px;
+    }
+
+    .card-description {
+      font-size: 0.82rem;
+      color: $text-muted;
+      line-height: 1.4;
+
+      @media (min-width: 768px) {
+        font-size: 0.88rem;
+      }
+    }
+  }
+
+  // ── Form ──
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    
+    @media (min-width: 768px) {
+      gap: 20px;
+    }
+  }
+
+  // ── Field Group ──
+  .auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    position: relative;
+    transition: background-color 0.25s ease;
+
+    &.focused {
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: $text-muted;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .forgot-link {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: $text-muted;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: $text-primary;
+      }
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+
+      input {
+        width: 100%;
+        background: transparent;
+        border: 1px solid $border-color;
+        padding: 12px 44px 12px 14px;
+        font-family: $font-sans;
+        font-size: 0.95rem;
+        color: $text-primary;
+        outline: none;
+        transition: border-color 0.25s ease;
+
+        &::placeholder {
+          color: $text-placeholder;
+          font-weight: 400;
+        }
+
+        &:focus {
+          border-color: $border-color-focus;
+        }
+
+        &.has-no-icon {
+          padding-right: 14px;
+        }
+      }
+
+      .input-icon {
+        position: absolute;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $text-muted;
+        pointer-events: none;
+        opacity: 0.7;
+
+        svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      .eye-toggle-btn {
+        position: absolute;
+        right: 12px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: $text-muted;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s ease;
+
+        svg {
+          width: 18px;
+          height: 18px;
+        }
+
+        &:hover {
+          color: $text-primary;
+        }
+      }
+    }
+  }
+
+  // ── Submit Button ──
+  .auth-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: $text-primary;
+    color: $card-bg;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+      background-color: rgba($text-primary, 0.9);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    .btn-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  // ── Divider ──
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin: 8px 0;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: rgba($border-color, 0.5);
+    }
+
+    span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: $text-muted;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  }
+
+  // ── Text Button / Link ──
+  .auth-text-btn-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .auth-text-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: $text-primary;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    text-decoration: none;
+    border-bottom: 1px solid $text-primary;
+    padding-bottom: 2px;
+    background: transparent;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+
+  // ── Card Footer ──
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-t: 1px solid rgba($border-color, 0.3);
+    margin-top: 14px;
+    padding-top: 14px;
+    font-size: 0.72rem;
+
+    .footer-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: $text-muted;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+  }
+}
+
+// ── Register Social Proof / Columns ───────────────────
+.auth-social-proof {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 12px;
+  opacity: 0.65;
+  z-index: 2;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .proof-item {
+    display: flex;
+    gap: 16px;
+    align-items: start;
+
+    .proof-icon {
+      color: $text-primary;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .proof-content {
+      h4 {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: $text-primary;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      p {
+        font-size: 0.7rem;
+        line-height: 1.5;
+        color: $text-muted;
+      }
+    }
+  }
+}
+
+// ── Outer Page Footer ─────────────────────────────────
+.auth-page-footer {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid $border-color;
+  padding: 24px 0;
+  margin-top: auto;
+  gap: 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $text-muted;
+  z-index: 2;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    padding: 32px 0 16px;
+  }
+
+  .footer-copyright {
+    text-align: center;
+    @media (min-width: 768px) {
+      text-align: left;
+    }
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    a {
+      color: $text-muted;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: $text-primary;
+      }
+    }
+  }
+}

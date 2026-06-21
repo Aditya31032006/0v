@@ -1,0 +1,277 @@
+@import 'variables';
+
+// ── Collapsible Sidebar ──────────────────────────────────
+.marketplace-sidebar {
+  display: flex;
+  flex-direction: column;
+  background-color: $card-bg;
+  border-right: 1px solid $border-color;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  padding: 24px 16px;
+
+  &.expanded {
+    width: 260px;
+  }
+  &.collapsed {
+    width: 80px;
+    align-items: center;
+    padding: 24px 8px;
+  }
+
+  // ── Brand Logo ──
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 48px;
+    width: 100%;
+    
+    .sidebar-brand-text {
+      font-family: $font-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: $text-primary;
+      letter-spacing: -1px;
+      text-decoration: none;
+      line-height: 1;
+      padding-left: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .sidebar-brand-logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      text-decoration: none;
+    }
+
+    .sidebar-amazing-logo {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+
+      .logo-letter {
+        font-family: $font-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: $text-primary;
+        line-height: 1;
+        transform: translateY(-1px);
+        transition: transform 0.3s ease;
+      }
+
+      .logo-ring {
+        position: absolute;
+        top: -3px;
+        left: -3px;
+        right: -3px;
+        bottom: -3px;
+        border: 1px double rgba(255, 255, 255, 0.0);
+        border-radius: 50%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: $text-primary;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+
+        .logo-letter {
+          transform: scale(1.1) translateY(-1px);
+        }
+
+        .logo-ring {
+          border-color: rgba(255, 255, 255, 0.35);
+          transform: rotate(45deg);
+        }
+      }
+    }
+  }
+
+  // ── Toggle Arrow ──
+  .sidebar-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 24px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 4px;
+    transition: color 0.2s, background-color 0.2s;
+
+    &:hover {
+      color: $text-primary;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s;
+    }
+  }
+
+  // ── Profile Section ──
+  .sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba($border-color, 0.3);
+    padding: 12px;
+    margin-top: 32px;
+    margin-bottom: 16px;
+    width: 100%;
+    transition: all 0.2s ease;
+
+    .profile-avatar {
+      width: 36px;
+      height: 36px;
+      background-color: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $text-primary;
+      flex-shrink: 0;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .profile-details {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      white-space: nowrap;
+
+      .profile-name {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: $text-primary;
+      }
+
+      .profile-role {
+        font-size: 0.65rem;
+        color: $text-muted;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .verified-dot {
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background-color: $accent-green;
+          display: inline-block;
+        }
+      }
+    }
+  }
+
+  // ── New Listing Button ──
+  .new-listing-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: $accent-color;
+    color: $dark-bg;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.2s, transform 0.15s;
+
+    &:hover {
+      background-color: rgba($accent-color, 0.9);
+    }
+    &:active {
+      transform: scale(0.98);
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  // ── Navigation Menu ──
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: auto;
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      color: $text-muted;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.2s, background-color 0.2s;
+      width: 100%;
+
+      &:hover {
+        color: $text-primary;
+        background-color: rgba(255, 255, 255, 0.03);
+      }
+
+      &.active {
+        color: $text-primary;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-right: 2px solid $accent-color;
+      }
+
+      .nav-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      .nav-label {
+        white-space: nowrap;
+      }
+    }
+  }
+}

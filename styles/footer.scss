@@ -1,0 +1,64 @@
+@import 'variables';
+
+// ── Outer Page Footer ─────────────────────────────────
+.marketplace-page-footer {
+  width: 100%;
+  border-top: 1px solid $border-color;
+  padding: 20px 0 12px;
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+
+  .footer-top-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .footer-brand {
+    font-family: $font-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: $text-primary;
+    letter-spacing: -0.8px;
+    line-height: 1;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+
+    a {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: $text-muted;
+      text-decoration: none;
+      transition: color 0.2s;
+
+      &:hover {
+        color: $text-primary;
+      }
+    }
+  }
+
+  .footer-copyright {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.58rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: $text-muted;
+    margin-top: 4px;
+  }
+}
