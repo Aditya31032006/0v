@@ -2,36 +2,35 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import useAuth from '../../hooks/useAuth';
-import AddressModal from '../../components/AddressModal';
+// import AddressModal from '../../components/AddressModal';
 import SupplierModal from '../../components/SupplierModal';
 import '../../styles/dashboard.scss';
-import '../../styles/marketplace.scss';
 
 export default function Dashboard() {
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
-  const [addresses, setAddresses] = useState<any[]>([]);
+  // const [addresses, setAddresses] = useState<any[]>([]);
   const [isAddressDropdownOpen, setIsAddressDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { LogoutUser } = useAuth();
 
-  const fetchAddresses = async () => {
-    try {
-      const res = await fetch('/api/user/address');
-      if (res.ok) {
-        const data = await res.json();
-        setAddresses(data.addresses || []);
-        if (!data.addresses || data.addresses.length === 0) {
-          setIsAddressModalOpen(true);
-        }
-      } else {
-        setIsAddressModalOpen(true);
-      }
-    } catch (err) {
-      console.error("Failed to fetch address", err);
-    }
-  };
+  // const fetchAddresses = async () => {
+  //   try {
+  //     const res = await fetch('/api/user/address');
+  //     if (res.ok) {
+  //       const data = await res.json();
+  //       setAddresses(data.addresses || []);
+  //       if (!data.addresses || data.addresses.length === 0) {
+  //         setIsAddressModalOpen(true);
+  //       }
+  //     } else {
+  //       setIsAddressModalOpen(true);
+  //     }
+  //   } catch (err) {
+  //     console.error("Failed to fetch address", err);
+  //   }
+  // };
 
   const fetchProducts = async () => {
     try {
@@ -45,10 +44,10 @@ export default function Dashboard() {
     }
   };
 
-  useEffect(() => {
-    fetchAddresses();
-    fetchProducts();
-  }, []);
+  // useEffect(() => {
+  //   fetchAddresses();
+  //   fetchProducts();
+  // }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -61,33 +60,33 @@ export default function Dashboard() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSetDefault = async (id: string) => {
-    try {
-      await fetch(`/api/user/address/${id}/default`, { method: 'PUT' });
-      await fetchAddresses(); // refresh list
-      setIsAddressDropdownOpen(false);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // const handleSetDefault = async (id: string) => {
+  //   try {
+  //     await fetch(`/api/user/address/${id}/default`, { method: 'PUT' });
+  //     await fetchAddresses(); // refresh list
+  //     setIsAddressDropdownOpen(false);
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
 
-  const handleAddressSubmit = async (addressData: any) => {
-    try {
-      const res = await fetch("/api/user/address", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(addressData),
-      });
-      if (res.ok) {
-        setIsAddressModalOpen(false);
-        fetchAddresses();
-      } else {
-        console.error("Failed to save address");
-      }
-    } catch (err) {
-      console.error("Error submitting address", err);
-    }
-  };
+  // const handleAddressSubmit = async (addressData: any) => {
+  //   try {
+  //     const res = await fetch("/api/user/address", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify(addressData),
+  //     });
+  //     if (res.ok) {
+  //       setIsAddressModalOpen(false);
+  //       fetchAddresses();
+  //     } else {
+  //       console.error("Failed to save address");
+  //     }
+  //   } catch (err) {
+  //     console.error("Error submitting address", err);
+  //   }
+  // };
 
   const handleSupplierSubmit = async (productData: any) => {
     try {
@@ -107,7 +106,7 @@ export default function Dashboard() {
     }
   };
 
-  const defaultAddress = addresses.find(a => a.is_default) || addresses[0];
+  // const defaultAddress = addresses.find(a => a.is_default) || addresses[0];
 
   return (
     <>
@@ -137,11 +136,11 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <AddressModal 
+      {/* <AddressModal 
         isOpen={isAddressModalOpen} 
         onClose={() => setIsAddressModalOpen(false)} 
         onSubmit={handleAddressSubmit} 
-      />
+      /> */}
 
       <SupplierModal
         isOpen={isSupplierModalOpen}

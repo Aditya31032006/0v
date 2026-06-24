@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import Footer from "./Footer";
-import "../../styles/marketplace.scss";
+import "../../styles/dashboard.scss";
 
 interface LayoutWrapperProps {
   children: React.ReactNode;

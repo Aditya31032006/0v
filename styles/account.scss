@@ -1,0 +1,434 @@
+@use 'variables' as *;
+// ── Account Page ─────────────────────────────────────────
+.account-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1100px;
+  padding-top: 8px;
+  padding-bottom: 80px;
+}
+
+// ── Page Header ──────────────────────────────────────────
+.account-header {
+  margin-bottom: 40px;
+  border-bottom: 1px solid rgba($border-color, 0.5);
+  padding-bottom: 24px;
+
+  .account-title {
+    font-family: $font-serif;
+    font-size: 2.8rem;
+    font-weight: 400;
+    color: $text-primary;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin: 0 0 12px;
+  }
+
+  .account-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: $text-muted;
+    text-transform: uppercase;
+  }
+}
+
+// ── Two-column Layout ────────────────────────────────────
+.account-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 320px 1fr;
+    gap: 40px;
+  }
+}
+
+// ── Left: Profile Sidebar ────────────────────────────────
+.account-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $border-color;
+  background-color: $card-bg;
+  padding: 24px;
+
+  .profile-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba($border-color, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $text-muted;
+      overflow: hidden;
+
+      svg {
+        width: 32px;
+        height: 32px;
+        stroke: $text-muted;
+      }
+    }
+
+    .premium-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: $dark-bg;
+      background-color: $accent-green;
+      padding: 4px 8px;
+      text-transform: uppercase;
+    }
+  }
+
+  .profile-info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba($border-color, 0.5);
+
+    &:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 32px;
+    }
+
+    .info-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: $text-muted;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-family: $font-serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: $text-primary;
+      margin: 0;
+    }
+
+    .info-value-sans {
+      font-family: $font-sans;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: $text-primary;
+      margin: 0;
+    }
+
+    .info-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .status-icon {
+        color: $accent-green;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+          width: 14px;
+          height: 14px;
+        }
+      }
+    }
+  }
+
+  .edit-metadata-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: transparent;
+    border: 1px solid $border-color;
+    color: $text-primary;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+  }
+}
+
+.provenance-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid $border-color;
+  background-color: rgba(255, 255, 255, 0.01);
+
+  .prov-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-primary;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: $text-primary;
+    }
+  }
+
+  .prov-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    strong {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: $text-primary;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-family: $font-sans;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.4);
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+}
+
+// ── Right: Main Content ──────────────────────────────────
+.account-main {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+// ── Addresses Section ────────────────────────────────────
+.addresses-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.addresses-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    font-family: $font-serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  .add-new-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: $text-primary;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.2s;
+
+    &:hover {
+      color: rgba(255, 255, 255, 0.7);
+    }
+  }
+}
+
+.addresses-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 1px solid $border-color;
+  background-color: $card-bg;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-bottom: 1px solid $border-color;
+
+  @media (min-width: 640px) {
+    &:nth-child(odd) {
+      border-right: 1px solid $border-color;
+    }
+    &:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+  }
+
+  .address-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: $text-primary;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .address-lines {
+    font-family: $font-sans;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    flex-grow: 1;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .address-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: $text-primary;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    .checkbox {
+      width: 12px;
+      height: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &.checked {
+        background-color: $accent-green;
+        border-color: $text-primary;
+      }
+    }
+  }
+}
+
+.add-module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background-color: rgba(255, 255, 255, 0.01);
+  border: 1px dashed rgba($border-color, 0.8);
+  margin: 1px; // to not overlap with grid borders
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  .module-icon {
+    color: rgba(255, 255, 255, 0.4);
+
+    svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+    }
+  }
+
+  span {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+  }
+}
+
+// ── Info Cards Section ───────────────────────────────────
+.info-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  border: 1px solid $border-color;
+  background-color: rgba(255, 255, 255, 0.01);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .info-card {
+    padding: 24px;
+    border-bottom: 1px solid $border-color;
+
+    @media (min-width: 640px) {
+      border-bottom: none;
+      border-right: 1px solid $border-color;
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+
+    .info-card-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: $text-primary;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .info-card-desc {
+      font-family: $font-sans;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.4);
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+}

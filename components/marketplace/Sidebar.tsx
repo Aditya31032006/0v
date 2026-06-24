@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import "../../styles/sidebar.scss";
 
 interface SidebarProps {
@@ -11,6 +11,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
 
   // Navigation elements
   const navItems = [
@@ -34,9 +35,28 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
       href: "/",
       isActive: pathname === "/",
     },
+    // {
+    //   id: "active",
+    //   label: "Active",
+    //   icon: (
+    //     <svg
+    //       xmlns="http://www.w3.org/2000/svg"
+    //       viewBox="0 0 24 24"
+    //       fill="none"
+    //       stroke="currentColor"
+    //       strokeWidth={1.8}
+    //       strokeLinecap="round"
+    //       strokeLinejoin="round"
+    //     >
+    //       <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+    //     </svg>
+    //   ),
+    //   href: "/dashboard",
+    //   isActive: pathname === "/dashboard",
+    // },
     {
-      id: "active",
-      label: "Active",
+      id: "ongoings",
+      label: "Ongoings",
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -47,11 +67,11 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
         </svg>
       ),
-      href: "/dashboard",
-      isActive: pathname === "/dashboard",
+      href: "/ongoings",
+      isActive: pathname === "/ongoings",
     },
     {
       id: "contracts",
@@ -94,8 +114,8 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
           <line x1="12" y1="12" x2="16" y2="14" />
         </svg>
       ),
-      href: "#",
-      isActive: false,
+      href: "/history",
+      isActive: pathname === "/history",
     },
     {
       id: "settings",
@@ -114,16 +134,15 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
       ),
-      href: "#",
-      isActive: false,
+      href: "/account",
+      isActive: pathname === "/account",
     },
   ];
 
   return (
     <aside
-      className={`marketplace-sidebar ${
-        isExpanded ? "expanded" : "collapsed"
-      }`}
+      className={`marketplace-sidebar ${isExpanded ? "expanded" : "collapsed"
+        }`}
     >
       {/* Brand Logo Section */}
       <div className="sidebar-brand">
@@ -134,7 +153,13 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
         ) : (
           <Link href="/" className="sidebar-brand-logo-container" title="EQUITY">
             <div className="sidebar-amazing-logo">
-              <span className="logo-letter">E</span>
+              <span
+                className="logo-letter"
+                onClick={onToggle}
+                style={{ cursor: "pointer" }}
+              >
+                E
+              </span>
               <div className="logo-ring"></div>
             </div>
           </Link>
@@ -188,7 +213,7 @@ export default function Sidebar({ isExpanded, onToggle }: SidebarProps) {
       </div>
 
       {/* Create Listing CTA */}
-      <button className="new-listing-btn">
+      <button className="new-listing-btn" onClick={() => router.push("/new-listing")}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"

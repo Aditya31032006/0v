@@ -1,5 +1,4 @@
-@import 'variables';
-
+@use 'variables' as *;
 // ── Outer Page Footer ─────────────────────────────────
 .marketplace-page-footer {
   width: 100%;

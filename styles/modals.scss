@@ -1,0 +1,164 @@
+@use 'variables' as *;
+// ── Shared Modal Styles ──────────────────────────────────
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background-color: $card-bg;
+  border: 1px solid $border-color;
+  padding: 32px;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &.sm {
+    max-width: 400px;
+  }
+
+  &.md {
+    max-width: 500px;
+  }
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $text-muted;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $text-primary;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+  }
+}
+
+.modal-header {
+  h2 {
+    font-family: $font-serif;
+    font-size: 1.8rem;
+    color: $text-primary;
+    margin: 0 0 8px;
+    font-weight: 400;
+  }
+
+  p {
+    font-family: $font-sans;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+  }
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .form-row {
+    display: flex;
+    gap: 16px;
+
+    .form-group {
+      flex: 1;
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: $text-muted;
+      text-transform: uppercase;
+    }
+
+    input, select {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid $border-color;
+      color: $text-primary;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+
+      &:focus {
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+    }
+    
+    select {
+      appearance: none;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid $border-color;
+      color: $text-primary;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+      }
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 14px;
+      background: $text-primary;
+      border: none;
+      color: $dark-bg;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+  }
+}
