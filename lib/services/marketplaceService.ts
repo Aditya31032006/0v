@@ -136,50 +136,22 @@ const MOCK_ITEMS: MarketplaceItem[] = [
 
 export const marketplaceService = {
   /**
-   * Fetches marketplace items and supports backend-side semantic search
+   * Fetches marketplace items and supports client-side filtering by search string
    */
   async getItems(searchQuery?: string): Promise<MarketplaceItem[]> {
-    try {
-      let url = "/api/listings";
-      if (searchQuery && searchQuery.trim()) {
-        url = `/api/listings/search?q=${encodeURIComponent(searchQuery)}`;
-      }
+    // Artificial latency to mock loading behavior
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
-      const res = await fetch(url);
-      const data = await res.json();
-      
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to load marketplace items");
-      }
-
-      const rawListings = data.listings || [];
-      
-      // Map database listings to MarketplaceItem interface
-      return rawListings.map((l: any) => {
-        // Find primary image or use first image, or default placeholder
-        const primaryImg = l.images?.find((img: any) => img.isPrimary)?.imageUrl 
-          || l.images?.[0]?.imageUrl 
-          || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800&auto=format&fit=crop";
-
-        return {
-          id: l.id,
-          title: l.title,
-          description: l.description,
-          price: parseFloat(l.pricing?.[0]?.pricePerUnit || "0"),
-          priceUnit: l.pricing?.[0]?.unit 
-            ? (l.pricing[0].unit.charAt(0).toUpperCase() + l.pricing[0].unit.slice(1)) 
-            : "Day",
-          category: "Equipment",
-          imageUrl: primaryImg,
-          isAvailable: l.is_active,
-          tag: l.is_active ? "AVAILABLE NOW" : "RENTED",
-          type: "supply" as const,
-          location: l.city || "Local Area"
-        };
-      });
-    } catch (err) {
-      console.error("marketplaceService.getItems error:", err);
-      return [];
+    if (!searchQuery || !searchQuery.trim()) {
+      return [...MOCK_ITEMS];
     }
+
+    const query = searchQuery.toLowerCase().trim();
+    return MOCK_ITEMS.filter(
+      (item) =>
+        item.title.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)
+    );
   }
 };

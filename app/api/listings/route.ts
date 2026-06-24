@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       title = (formData.get("title") || "") as string;
       description = (formData.get("description") || "") as string;
       city = (formData.get("city") || "") as string;
-      
+
       const pricingStr = formData.get("pricing") as string;
       if (pricingStr) {
         try {
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
           );
         }
       }
-      
+
       imageFiles = formData.getAll("images").filter(
         (item) => item instanceof File && item.size > 0
       ) as File[];
@@ -114,10 +114,10 @@ export async function POST(req: Request) {
   // 4. PostgreSQL Transaction
   const listingId = crypto.randomUUID();
   const dbClient = await pool.connect();
-  
+
   try {
     await dbClient.query("BEGIN");
-    
+
     // Insert listing into listings table
     await listingQueries.insertListing(listingId, ownerId, title, description, city, dbClient);
 
@@ -170,7 +170,7 @@ export async function POST(req: Request) {
           city: city,
           is_active: true
         });
-        
+
         console.log(`Pinecone upsert completed successfully for listing ${listingId}`);
       }
     }
@@ -184,14 +184,4 @@ export async function POST(req: Request) {
     success: true,
     listingId: listingId
   }, { status: 201 });
-}
-
-export async function GET(req: Request) {
-  try {
-    const result = await listingQueries.getAllActiveListings(pool);
-    return NextResponse.json({ success: true, listings: result.rows }, { status: 200 });
-  } catch (error: any) {
-    console.error("GET Listings Error:", error);
-    return NextResponse.json({ success: false, message: "Internal server error", details: error?.message }, { status: 500 });
-  }
 }

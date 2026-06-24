@@ -1,15 +1,36 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useAuth from '../../hooks/useAuth';
 // import AddressModal from '../../components/AddressModal';
 import SupplierModal from '../../components/SupplierModal';
 import '../../styles/dashboard.scss';
 
 export default function Dashboard() {
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
+  // const [addresses, setAddresses] = useState<any[]>([]);
+  const [isAddressDropdownOpen, setIsAddressDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const { LogoutUser } = useAuth();
+
+  // const fetchAddresses = async () => {
+  //   try {
+  //     const res = await fetch('/api/user/address');
+  //     if (res.ok) {
+  //       const data = await res.json();
+  //       setAddresses(data.addresses || []);
+  //       if (!data.addresses || data.addresses.length === 0) {
+  //         setIsAddressModalOpen(true);
+  //       }
+  //     } else {
+  //       setIsAddressModalOpen(true);
+  //     }
+  //   } catch (err) {
+  //     console.error("Failed to fetch address", err);
+  //   }
+  // };
 
   const fetchProducts = async () => {
     try {
@@ -23,9 +44,49 @@ export default function Dashboard() {
     }
   };
 
+  // useEffect(() => {
+  //   fetchAddresses();
+  //   fetchProducts();
+  // }, []);
+
+  // Close dropdown when clicking outside
   useEffect(() => {
-    fetchProducts();
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsAddressDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // const handleSetDefault = async (id: string) => {
+  //   try {
+  //     await fetch(`/api/user/address/${id}/default`, { method: 'PUT' });
+  //     await fetchAddresses(); // refresh list
+  //     setIsAddressDropdownOpen(false);
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
+
+  // const handleAddressSubmit = async (addressData: any) => {
+  //   try {
+  //     const res = await fetch("/api/user/address", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify(addressData),
+  //     });
+  //     if (res.ok) {
+  //       setIsAddressModalOpen(false);
+  //       fetchAddresses();
+  //     } else {
+  //       console.error("Failed to save address");
+  //     }
+  //   } catch (err) {
+  //     console.error("Error submitting address", err);
+  //   }
+  // };
 
   const handleSupplierSubmit = async (productData: any) => {
     try {
@@ -45,13 +106,15 @@ export default function Dashboard() {
     }
   };
 
+  // const defaultAddress = addresses.find(a => a.is_default) || addresses[0];
+
   return (
     <>
       {/* Explore Title */}
       <h1 className="section-title" style={{ marginTop: '24px' }}>
         Explore <span className="highlight" style={{ color: '#fff' }}>Available Products</span> <span className="highlight" style={{ color: '#fff' }}>—</span>
       </h1>
-      
+
       {/* Category Grid */}
       <div className="category-grid">
         {products.length === 0 && (
