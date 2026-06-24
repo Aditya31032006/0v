@@ -134,6 +134,11 @@ export default function AccountPage() {
     };
 
     const handleSetDefaultAddress = async (id: string) => {
+        const address = addresses.find(addr => addr.id === id);
+        if (address && address.is_default) {
+            return;
+        }
+
         try {
             const res = await fetch(`/api/user/address/${id}/default`, {
                 method: "PUT",
