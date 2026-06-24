@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { userQueries } from "../../../../lib/queries/userQueries";
+import { mailService } from "../../../../lib/services/mailService";
 
 export async function POST(req: Request) {
   try {
@@ -25,29 +25,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Invalid credentials" }, { status: 401 });
     }
 
-    // Generate JWT
-    const secret = process.env.JWT_ACCESS_SECRET || "default_secret";
-    const token = jwt.sign(
-      { id: user.id, email: user.email, username: user.username },
-      secret,
-      { expiresIn: "1d" }
-    );
+    // Generate 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
 
-    // Set cookie
-    const response = NextResponse.json({
-      message: "Login successful",
-      user: { id: user.id, username: user.username, email: user.email }
+    // Update OTP in database
+    await userQueries.updateUserOtp(user.id, otp, expiresAt);
+
+    // Send verification email
+    const emailSent = await mailService.sendOtpEmail(user.email, otp, user.username);
+    if (!emailSent) {
+      return NextResponse.json({ message: "Failed to send 2FA verification email" }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      message: "2FA code sent to your email",
+      twoFactorRequired: true,
+      userId: user.id,
+      email: user.email
     }, { status: 200 });
-
-    response.cookies.set({
-      name: "accessToken",
-      value: token,
-      httpOnly: false, // Set to false so frontend can read it if needed, or true for security
-      path: "/",
-      maxAge: 60 * 60 * 24, // 1 day
-    });
-
-    return response;
   } catch (error: any) {
     console.error("Login Error:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });

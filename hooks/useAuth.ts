@@ -33,16 +33,35 @@ export default function useAuth() {
     const validationError = validateLogin(formValues);
     if (validationError) {
       toast.error(validationError);
-      return;
+      return null;
     }
 
     try {
       setLoading(true);
-      await authService.login(formValues);
-      toast.success("Welcome back!");
-      router.push("/dashboard");
+      const data = await authService.login(formValues);
+      if (!data.twoFactorRequired) {
+        toast.success("Welcome back!");
+        router.push("/dashboard");
+      }
+      return data;
     } catch (error: any) {
       toast.error(error.message || "Login failed");
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function VerifyTwoFactor(userId: string, code: string) {
+    try {
+      setLoading(true);
+      const data = await authService.verify2Fa(userId, code);
+      toast.success("Identity verified! Welcome back.");
+      router.push("/dashboard");
+      return data;
+    } catch (error: any) {
+      toast.error(error.message || "Verification failed");
+      return null;
     } finally {
       setLoading(false);
     }
@@ -58,5 +77,5 @@ export default function useAuth() {
     }
   }
 
-  return { RegisterUser, LoginUser, LogoutUser, loading };
+  return { RegisterUser, LoginUser, VerifyTwoFactor, LogoutUser, loading };
 }

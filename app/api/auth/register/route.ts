@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     // Generate JWT
     const secret = process.env.JWT_ACCESS_SECRET || "default_secret";
     const token = jwt.sign(
-      { id: newUser.id, email: newUser.email, username: newUser.username },
+      { id: newUser.id, email: newUser.email, username: newUser.username, is_verified: newUser.is_verified || false },
       secret,
       { expiresIn: "1d" }
     );

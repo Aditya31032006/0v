@@ -19,6 +19,10 @@ export interface AuthUser {
 export interface AuthResponse {
   message: string;
   user?: AuthUser;
+  twoFactorRequired?: boolean;
+  userId?: string;
+  email?: string;
+  token?: string;
 }
 
 /**

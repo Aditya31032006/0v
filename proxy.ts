@@ -90,6 +90,7 @@ export async function proxy(request: NextRequest) {
         requestHeaders.set("x-user-id", payload.id);
         requestHeaders.set("x-user-email", payload.email || "");
         requestHeaders.set("x-user-username", payload.username || "");
+        requestHeaders.set("x-user-verified", String(payload.is_verified || false));
       }
     }
   }

@@ -19,6 +19,23 @@ export const authService = {
   },
 
   /**
+   * Performs 2FA OTP verification
+   */
+  async verify2Fa(userId: string, code: string): Promise<any> {
+    const res = await fetch("/api/auth/verify-2fa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, code }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || "2FA verification failed");
+    }
+    return data;
+  },
+
+  /**
    * Performs an account registration request
    */
   async register(credentials: RegisterCredentials): Promise<AuthResponse> {
