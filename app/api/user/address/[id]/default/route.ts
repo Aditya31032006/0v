@@ -1,38 +1,31 @@
 import { NextResponse } from "next/server";
-import { query } from "../../../../../../lib/db";
-import jwt from "jsonwebtoken";
-
-const secret = process.env.JWT_ACCESS_SECRET || "default_secret";
-
-function getUserFromToken(req: Request) {
-  const cookieHeader = req.headers.get("cookie");
-  if (!cookieHeader) return null;
-  const match = cookieHeader.match(/accessToken=([^;]+)/);
-  if (!match) return null;
-  const token = match[1];
-  try {
-    return jwt.verify(token, secret) as any;
-  } catch (err) {
-    return null;
-  }
-}
+import { addressQueries } from "../../../../../../lib/queries/addressQueries";
 
 export async function PUT(req: Request, props: { params: Promise<{ id: string }> }) {
   try {
-    const user = getUserFromToken(req);
-    if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    const userId = req.headers.get("x-user-id");
+    if (!userId) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
 
     const { id: addressId } = await props.params;
 
-    // First, set all addresses for this user to is_default = false
-    await query("UPDATE addresses SET is_default = false WHERE user_id = $1", [user.id]);
+    // 1. Check if target address exists and belongs to the user
+    const checkRes = await addressQueries.getAddressByIdAndUserId(addressId, userId);
+
+    if (checkRes.rows.length === 0) {
+      return NextResponse.json({ message: "Address not found" }, { status: 404 });
+    }
+
+    // 2. Set all addresses for this user to is_default = false
+    await addressQueries.setAllAddressesNonDefault(userId);
     
-    // Then set the specific one to true
-    await query("UPDATE addresses SET is_default = true WHERE id = $1 AND user_id = $2", [addressId, user.id]);
+    // 3. Set the specific address to is_default = true
+    await addressQueries.setAddressDefault(addressId, userId);
 
     return NextResponse.json({ message: "Default address updated" }, { status: 200 });
-  } catch (error) {
+  } catch (error: any) {
     console.error("PUT Address Default Error:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error", details: error.message }, { status: 500 });
   }
 }

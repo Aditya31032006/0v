@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { query } from "../../../lib/db";
+import { bookingQueries } from "../../../lib/queries/bookingQueries";
 import jwt from "jsonwebtoken";
 
 const secret = process.env.JWT_ACCESS_SECRET || "default_secret";
@@ -21,13 +21,7 @@ export async function GET(req: Request) {
   try {
     // Fetch all bookings where renter_id IS NULL (available for rent)
     // and join with booking_pricing to get the price
-    const result = await query(`
-      SELECT b.*, p.price_per_unit, p.unit as price_unit 
-      FROM bookings b 
-      LEFT JOIN booking_pricing p ON b.id = p.booking_id 
-      WHERE b.renter_id IS NULL AND b.status = 'pending'
-      ORDER BY b.created_at DESC
-    `);
+    const result = await bookingQueries.getPendingBookings();
     return NextResponse.json({ bookings: result.rows }, { status: 200 });
   } catch (error) {
     console.error("GET Bookings Error:", error);
@@ -53,20 +47,19 @@ export async function POST(req: Request) {
     // Parse date — frontend sends YYYY-MM-DD, DB expects TIMESTAMP
     const parsedDate = new Date(start_date).toISOString();
 
-    const bookingResult = await query(
-      `INSERT INTO bookings (owner_id, product_name, product_description, start_date, duration_value, duration_unit, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'pending') RETURNING *`,
-      [user.id, product_name, product_description || '', parsedDate, parsedDuration, duration_unit]
+    const bookingResult = await bookingQueries.insertBooking(
+      user.id,
+      product_name,
+      product_description || '',
+      parsedDate,
+      parsedDuration,
+      duration_unit
     );
 
     const booking = bookingResult.rows[0];
 
     // Insert pricing into booking_pricing
-    await query(
-      `INSERT INTO booking_pricing (booking_id, price_per_unit, unit)
-       VALUES ($1, $2, $3)`,
-      [booking.id, parsedPrice, duration_unit]
-    );
+    await bookingQueries.insertBookingPricing(booking.id, parsedPrice, duration_unit);
 
     return NextResponse.json({ booking }, { status: 201 });
   } catch (error: any) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { query } from "../../../../lib/db";
+import { userQueries } from "../../../../lib/queries/userQueries";
 
 export async function POST(req: Request) {
   try {
@@ -12,11 +12,7 @@ export async function POST(req: Request) {
     }
 
     // Find user by email or username
-    const ident = email.toLowerCase();
-    const userResult = await query(
-      "SELECT * FROM users WHERE email = $1 OR LOWER(username) = $1",
-      [ident]
-    );
+    const userResult = await userQueries.getUserByEmailOrUsername(email);
     if (userResult.rows.length === 0) {
       return NextResponse.json({ message: "Invalid credentials" }, { status: 401 });
     }
