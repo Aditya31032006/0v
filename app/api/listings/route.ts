@@ -185,3 +185,13 @@ export async function POST(req: Request) {
     listingId: listingId
   }, { status: 201 });
 }
+
+export async function GET(req: Request) {
+  try {
+    const result = await listingQueries.getAllActiveListings(pool);
+    return NextResponse.json({ success: true, listings: result.rows }, { status: 200 });
+  } catch (error: any) {
+    console.error("GET Listings Error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error", details: error?.message }, { status: 500 });
+  }
+}

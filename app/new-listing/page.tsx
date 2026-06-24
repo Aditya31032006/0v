@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../../styles/new-listing.scss";
+import { useRouter } from "next/navigation";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 type Intent = "rent-out" | "looking" | null;
 
 export default function NewListingPage() {
+  const router = useRouter();
   const [intent, setIntent] = useState<Intent>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -21,15 +25,37 @@ export default function NewListingPage() {
     }
   ]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [address, setAddress] = useState("Primary Residence: 1244 Hudson St, NY");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [addresses, setAddresses] = useState<any[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Estimated yield calc (mock)
-  // const priceNum = parseFloat(price) || 0;
-  // const durationNum = parseInt(durationValue) || 1;
-  // const estimated = (priceNum * durationNum * 0.92).toFixed(2);
-
   const today = new Date().toISOString().split('T')[0];
+
+  useEffect(() => {
+    fetchAddresses();
+  }, []);
+
+  const fetchAddresses = async () => {
+    try {
+      const res = await fetch("/api/user/address");
+      if (res.ok) {
+        const data = await res.json();
+        setAddresses(data.addresses || []);
+        
+        // Auto-select default address
+        const defaultAddr = data.addresses?.find((a: any) => a.is_default);
+        if (defaultAddr) {
+          setSelectedAddressId(defaultAddr.id);
+        } else if (data.addresses?.length > 0) {
+          setSelectedAddressId(data.addresses[0].id);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load addresses:", err);
+    }
+  };
 
   const addWindow = () => {
     setWindows([...windows, {
@@ -56,19 +82,91 @@ export default function NewListingPage() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => setImagePreview(reader.result as string);
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent, mode: "draft" | "execute") => {
+  const handleSubmit = async (e: React.FormEvent, mode: "draft" | "execute") => {
     e.preventDefault();
-    alert(`${mode === "draft" ? "Draft saved" : "Listing executed"} (mock)`);
+
+    if (mode === "draft") {
+      toast.info("Draft mode is not implemented yet. Please select execute.");
+      return;
+    }
+
+    if (!intent) {
+      toast.error("Please select a Primary Intent");
+      return;
+    }
+
+    if (!title.trim()) {
+      toast.error("Please enter an item designation");
+      return;
+    }
+
+    if (!description.trim()) {
+      toast.error("Please enter a precise description");
+      return;
+    }
+
+    if (!selectedAddressId) {
+      toast.error("Please select or add an address first");
+      return;
+    }
+
+    const selectedAddr = addresses.find(a => a.id === selectedAddressId);
+    if (!selectedAddr) {
+      toast.error("Invalid address selection");
+      return;
+    }
+
+    // Map duration Unit (e.g. Days -> day)
+    const pricing = windows.map(w => {
+      const pricePerUnit = parseFloat(w.price) || 0;
+      const unit = w.durationUnit.toLowerCase().replace(/s$/, ""); // Hours -> hour, Days -> day
+      return { pricePerUnit, unit };
+    });
+
+    try {
+      setLoading(true);
+
+      const formData = new FormData();
+      formData.append("title", title);
+      formData.append("description", description);
+      formData.append("city", selectedAddr.city || "Local Area");
+      formData.append("pricing", JSON.stringify(pricing));
+      if (imageFile) {
+        formData.append("images", imageFile);
+      }
+
+      const res = await fetch("/api/listings", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        toast.success("Listing created successfully!");
+        router.push("/");
+      } else {
+        toast.error(data.message || "Failed to create listing");
+      }
+    } catch (err: any) {
+      toast.error("An error occurred during submission");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="nl-page">
+      <ToastContainer position="top-right" autoClose={3000} theme="dark" />
+
       {/* ── Page Header ── */}
       <div className="nl-header">
         <div className="nl-header-left">
@@ -148,6 +246,7 @@ export default function NewListingPage() {
                 placeholder="e.g. Leica M11 Rangefinder, Silver Edition"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                required
               />
             </div>
 
@@ -159,6 +258,7 @@ export default function NewListingPage() {
                 placeholder="Detail the technical specifications and condition..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                required
               />
               <p className="nl-hint">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" width={12} height={12}>
@@ -325,17 +425,25 @@ export default function NewListingPage() {
               <div className="nl-select-wrapper">
                 <select
                   className="nl-select nl-address-select"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  value={selectedAddressId}
+                  onChange={(e) => setSelectedAddressId(e.target.value)}
+                  required
                 >
-                  <option>Primary Residence: 1244 Hudson St, NY</option>
-                  <option>Studio: 88 Canal St, NY</option>
+                  {addresses.length === 0 ? (
+                    <option value="">No address available. Please add one first.</option>
+                  ) : (
+                    addresses.map((addr) => (
+                      <option key={addr.id} value={addr.id}>
+                        {addr.address_label}: {addr.address_line_1}, {addr.city}
+                      </option>
+                    ))
+                  )}
                 </select>
                 <svg className="nl-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </div>
-              <button type="button" className="nl-add-address-btn">
+              <button type="button" className="nl-add-address-btn" onClick={() => router.push("/account")}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={11} height={11}>
                   <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
@@ -357,8 +465,8 @@ export default function NewListingPage() {
               >
                 SAVE<br />DRAFT
               </button>
-              <button type="submit" className="nl-btn nl-btn-execute">
-                EXECUTE<br />LISTING
+              <button type="submit" className="nl-btn nl-btn-execute" disabled={loading}>
+                {loading ? "EXECUTING..." : "EXECUTE LISTING"}
               </button>
             </div>
           </div>
@@ -395,34 +503,7 @@ export default function NewListingPage() {
                 onChange={handleImageUpload}
               />
             </div>
-
-            {/* <div className="nl-asset-fee-row">
-              <span className="nl-fee-label">PLATFORM FEE</span>
-              <span className="nl-fee-value">$0.00</span>
-            </div> */}
-            {/* <div className="nl-asset-yield-row">
-              <span className="nl-yield-label">Estimated Yield</span>
-              <span className="nl-yield-value">
-                {priceNum > 0 ? `$${estimated}` : "Calculating..."}
-              </span>
-            </div> */}
           </div>
-
-          {/* Verified Identity Card */}
-          {/* <div className="nl-verified-card">
-            <div className="nl-verified-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-            </div>
-            <div className="nl-verified-text">
-              <strong>Verified Identity</strong>
-              <p>
-                "You are currently listing as a Pro Member. Your listings receive priority indexing in the global marketplace."
-              </p>
-            </div>
-          </div> */}
         </aside>
       </div>
     </div>
