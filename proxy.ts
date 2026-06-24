@@ -62,7 +62,7 @@ async function verifyJwt(token: string, secret: string): Promise<boolean> {
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Only intercept API endpoints to keep pages working normally
   if (!request.nextUrl.pathname.startsWith("/api/")) {
     return NextResponse.next();

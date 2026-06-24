@@ -7,7 +7,7 @@ import { pineconeService } from "../../../lib/services/pineconeService";
 import { listingQueries } from "../../../lib/queries/listingQueries";
 
 export async function POST(req: Request) {
-  // Retrieve owner ID from authentication middleware headers
+  // Retrieve owner ID from authentication proxy headers
   const userId = req.headers.get("x-user-id");
   if (!userId) {
     return NextResponse.json(
