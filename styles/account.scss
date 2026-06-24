@@ -296,7 +296,8 @@
     &:nth-child(odd) {
       border-right: 1px solid $border-color;
     }
-    &:nth-last-child(-n+2) {
+    &:last-child,
+    &:nth-child(odd):nth-last-child(2) {
       border-bottom: none;
     }
   }
